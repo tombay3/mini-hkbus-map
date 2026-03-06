@@ -1,0 +1,59 @@
+{
+  "app": {
+    "loading_text": "Loading …",
+    "search_landmarks": "AI Landmarks",
+    "search_placeholder": "Search route or location…",
+    "search_route": "Search route",
+    "search_stop": "Search stop",
+    "user_location": "Find my location",
+    "toggle_details": "Toggle Details",
+    "toggle_traffic": "Toggle Traffic",
+    "toggle_transit": "Toggle Transit",
+    "show_street_view": "Show Street View",
+    "show_3d_aerial": "Show 3D Aerial"
+  },
+  "Settings": {
+    "GOOGLE_MAPS_API_KEY": "Google Maps API Key",
+    "OPENAI_API_KEY": "OpenAI API Key"
+  },
+  "SettingDialog": {
+    "settings_title": "Settings",
+    "new_setting_prompt": "Enter the name for the new setting:",
+    "duplicate_key_alert": "This setting key already exists.",
+    "delete_confirm": "Are you sure you want to delete the \"{key}\" setting?"
+  },
+  "landmark": {
+    "aerial_view": "Aerial View",
+    "near_route": "Near Route:",
+    "near_stop": "Near Stop:",
+    "overlay": {
+      "load_failed_title": "3D Map Failed to Load",
+      "load_failed_description": "The Google 3D Map view could not be initialized.",
+      "load_failed_details": "This may be due to browser compatibility, network issues, or API access limitations.",
+      "close_button": "Close 3D View"
+    }
+  },
+  "tooltips": {
+    "bus_stops": "Bus Stops",
+    "search_location": "Search Location",
+    "settings": "Settings Dialog",
+    "my_locale": "Switch Locale",
+    "close_sidebar": "Close Sidebar",
+    "add_setting": "Add New Setting",
+    "close_settings": "Close Dialog",
+    "user_location_marker": "Your Location",
+    "hide_labels": "Hide labels",
+    "show_labels": "Show labels",
+    "replay_animation": "Replay Animation",
+    "delete_setting": "Delete Setting",
+    "more_options": "More Options"
+  },
+  "errors": {
+    "map_init_failed": "Map initialization failed",
+    "location_not_found": "Location not found",
+    "no_results": "No search results",
+    "geolocation_not_supported": "Geolocation not supported",
+    "unable_to_get_geolocation": "Unable to get Geolocation",
+    "out_of_hk_bounds": "Location is outside Hong Kong bounds"
+  }
+}

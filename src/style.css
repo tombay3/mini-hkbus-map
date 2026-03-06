@@ -1,0 +1,682 @@
+/* Reset default and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji";
+}
+
+/* Map Container */
+#map {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  touch-action: none;
+  /* Prevent page zoom on mobile */
+}
+
+/* Sqaure icon button per Google map style */
+.control-button {
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  margin: 10px;
+  text-align: center;
+}
+
+.control-button:hover {
+  background-color: #f5f5f5;
+}
+
+.control-button:active {
+  background-color: #e0e0e0;
+}
+
+.marker-container {
+  position: relative;
+  cursor: pointer;
+}
+
+.info-window-content {
+  max-width: 200px;
+}
+
+.info-window-title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Loading Indicator */
+#loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #3498db;
+  border-radius: 50%;
+  animation: spin 2s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 18px;
+  color: #333;
+}
+
+/* Error Message */
+#error-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: white;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  max-width: 80%;
+  z-index: 200;
+  text-align: center;
+  color: #d9534f;
+}
+
+/* Search Bar */
+#search-sidebar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 200px;
+}
+
+#search-bar {
+  display: flex;
+  background-color: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  overflow: visible;
+}
+
+#search-input {
+  flex: 1;
+  padding: 8px 8px;
+  border: none;
+  font-size: 16px;
+  outline: none;
+  min-width: 0;
+}
+
+#search-button {
+  background-color: white;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  text-align: center;
+  min-width: 40px;
+  min-height: 32px;
+}
+
+#search-button:hover {
+  background-color: #f5f5f5;
+}
+
+#search-button:active {
+  background-color: #e0e0e0;
+}
+
+/* Landmarks Sidebar */
+#info-sidebar {
+  width: 30vw;
+  min-width: 150px;
+  max-width: 200px;
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  max-height: calc(100% - 120px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Medium screens */
+@media screen and (min-width: 1024px) {
+  #info-sidebar,
+  #search-sidebar {
+    width: 260px;
+    max-width: none;
+  }
+}
+
+/* Larger screens */
+@media screen and (min-width: 1200px) {
+  #info-sidebar {
+    width: 320px;
+    max-width: none;
+  }
+}
+
+#info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background-color: white;
+  z-index: 11;
+  flex-shrink: 0;
+}
+
+.info-sidebar-header {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+.info-sidebar-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+#info-title-content {
+  flex-grow: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+#info-title-content::after {
+  content: '▼';
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+#info-title-content.collapsed::after {
+  content: '▶';
+}
+
+#info-close-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  margin: 5px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+#info-content {
+  padding: 10px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.landmark-item {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.landmark-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.landmark-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.landmark-name {
+  font-weight: bold;
+  margin-bottom: 2px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.landmark-name:hover {
+  text-decoration: underline;
+}
+
+.landmark-type {
+  font-size: 13px;
+  color: #666;
+  font-style: italic;
+}
+
+.landmark-address {
+  font-size: 13px;
+  color: #666;
+}
+
+.landmark-summary {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+/* Settings Dialog */
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.settings-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  min-width: 280px;
+  max-height: 60vh;
+  /* Panel height is 60% of the screen height */
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.settings-bar-section {
+  flex: 1;
+  /* Allows each section to take up equal space */
+  display: flex;
+  align-items: center;
+}
+
+.settings-bar-section.center {
+  justify-content: center;
+  gap: 1rem;
+  align-items: center;
+}
+
+.settings-bar-section.right {
+  justify-content: flex-end;
+}
+
+#settings-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  border-radius: 50%;
+  /* Make hover area circular */
+  transition: background-color 0.2s;
+  /* Smooth transition for hover */
+}
+
+.icon-btn:hover {
+  background-color: #f0f0f0;
+  /* Light gray background on hover */
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.transitional-message {
+  opacity: 0;
+  /* Start as invisible */
+  transition: opacity 0.8s ease-in-out;
+}
+
+.table-scrollable {
+  flex-grow: 1;
+  /* Allows the table area to fill available space */
+  overflow-y: auto;
+  /* Enables vertical scrolling */
+}
+
+#settings-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#settings-table td {
+  padding: 0.5rem;
+  border-bottom: none;
+}
+
+#settings-table tr:last-child td {
+  border-bottom: none;
+}
+
+#settings-table td:first-child {
+  font-weight: 500;
+  width: 40%;
+}
+
+#settings-table input {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  box-sizing: border-box;
+  /* Important for width calculation */
+}
+
+.dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Menu positioned relative to the button */
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% - 15px);
+  right: 0;
+  z-index: 100;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: none;
+}
+
+/* Show the dropdown when the .show class is added */
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-item {
+  font-size: 14px !important;
+  font-weight: 500;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+
+.dropdown-item.active::before {
+  content: '📍 ';
+}
+
+.hidden {
+  display: none !important;
+  /* visibility controlled by JS */
+}
+
+/* Bus Route Markers */
+.bus-marker-center {
+  width: 24px;
+  height: 24px;
+  background-color: #6aa8f7;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.bus-marker-stop {
+  width: 10px;
+  height: 10px;
+  background-color: #28a745;
+  border: 1.5px solid white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.bus-marker-stop.gmb {
+  border-radius: 50%;
+}
+
+/* On smaller screens, make the bus stop markers slightly larger */
+@media screen and (max-width: 1024px) {
+  .bus-marker-stop {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.bus-marker-nearest {
+  width: 20px;
+  height: 20px;
+  background-color: transparent;
+  border: 4px solid #f66a5b;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.bus-marker-route-stop {
+  width: 12px;
+  height: 12px;
+  background-color: transparent;
+  border: 3px solid #ffc107;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Route Popover */
+#route-popover {
+  position: fixed;
+  display: none;
+  /* Toggled by JS */
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+  z-index: 2000;
+  align-items: center;
+  pointer-events: auto;
+  /* Allow interaction with scrollbar */
+  overflow-x: auto;
+  padding: 12px;
+
+  /* Hide scrollbar but keep functionality */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE/Edge */
+
+  /* Masking for fade effect - default to none, controlled by JS classes */
+  -webkit-mask-image: none;
+  mask-image: none;
+  cursor: grab;
+}
+
+#route-popover::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Opera */
+}
+
+/* Fade effects for scrollable content */
+#route-popover.fade-left {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 20px);
+  mask-image: linear-gradient(to right, transparent, black 20px);
+}
+
+#route-popover.fade-right {
+  -webkit-mask-image: linear-gradient(to right,
+      black calc(100% - 20px),
+      transparent);
+  mask-image: linear-gradient(to right,
+      black calc(100% - 20px),
+      transparent);
+}
+
+#route-popover.fade-left.fade-right {
+  -webkit-mask-image: linear-gradient(to right,
+      transparent,
+      black 20px,
+      black calc(100% - 20px),
+      transparent);
+  mask-image: linear-gradient(to right,
+      transparent,
+      black 20px,
+      black calc(100% - 20px),
+      transparent);
+}
+
+#route-popover.active {
+  cursor: grabbing;
+}
+
+.route-pill {
+  color: black;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-family: sans-serif;
+  font-size: 14px;
+  white-space: nowrap;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  pointer-events: auto;
+  cursor: pointer;
+  flex-shrink: 0;
+  /* Prevent pills from shrinking */
+  --pill-transparency: 0.55;
+  /* Control the transparency of all pills here */
+  background-color: rgba(255, 255, 255, var(--pill-transparency));
+  backdrop-filter: blur(2px);
+  /* Frosted glass effect */
+}
+
+.route-pill.kmb {
+  background-color: rgba(255, 221, 221, var(--pill-transparency));
+}
+
+.route-pill.ctb {
+  background-color: rgba(255, 255, 204, var(--pill-transparency));
+}
+
+.route-pill.nlb,
+.route-pill.gmb {
+  background-color: rgba(221, 255, 221, var(--pill-transparency));
+}
+
+.route-pill.active {
+  /* Keep active pill opaque for emphasis */
+  background-color: #ffc107;
+  color: white;
+}
+
+.nearest-stop {
+  background-color: rgba(255, 87, 34, 0.1);
+  border-left: 3px solid #f66a5b;
+  padding-left: 10px;
+  transform: translateX(3px);
+  transition: all 0.3s ease;
+}
+
+.nearest-stop-sidebar-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+}
+
+.route-sidebar-company {
+  font-size: 12px;
+  color: #666;
+  font-weight: normal;
+  margin-left: 8px;
+}
+
+.route-sidebar-details {
+  font-size: 13px;
+  color: #555;
+  margin-top: 2px;
+}
+
+.stop-item-index {
+  display: inline-block;
+  width: 24px;
+  color: #888;
+}
+
+.route-stop-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.route-stop-item:last-child {
+  border-bottom: none;
+}
+
+.route-stop-item:hover {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.route-stop-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
