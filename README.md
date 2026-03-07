@@ -5,7 +5,7 @@ A minimalist Google Maps app on search, discovery and exploration with Hong Kong
 ### Technical Highlights
 
 - **Frontend:** Client-only PWA, Map integration, vanilla JavaScript, browser-side caching & testing.
-- **HK Public Transport:** Offline-first bus stop and route lookup based on the `hkbus` dataset.
+- **HK Public Transport:** Offline-first bus stop and route lookup built on the [`hkbus` dataset](https://github.com/hkbus/hk-bus-crawling) by [chunlaw](https://github.com/chunlaw).
 - **AI-powered:** LLM prompting for location discovery, generates descriptions, adapts local language.
 - **Photorealistic 3D Maps**: Google Earth-style 3D navigation + Street View for bus stops exploration.
 - **Auto Translation:** Support JSON resource, string changes detection, local TM (Translation Memory).
@@ -27,7 +27,7 @@ src/
 ├── search.js       # Location, landmark search and display
 ├── landmark.js     # Landmark sidebar, markers, and 3D overlays
 ├── gmap.js         # Google Maps API wrappers
-├── gemini.js       # Gemini LLM
+├── gemini.js       # Gemini LLM grounded with Google Maps
 ├── openai.js       # OpenAI LLM
 ├── prompts.js      # Prompting templates
 ├── lion.js         # i18n/L10n with auto-translations
@@ -93,3 +93,8 @@ npm run dev
 - Built-in test mode with mock data from config.json, skipping API calls
 - Runnable on both browser console and Node.js CLI via `npm test`
 - Append `?test=true` to the URL to auto-run tests on-browser
+
+## Screenshots
+
+![Screenshot 1](public/Screenshot1.png)
+![Screenshot 2](public/Screenshot2.png)
