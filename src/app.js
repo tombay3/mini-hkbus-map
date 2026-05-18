@@ -4,6 +4,8 @@ import {
   searchLandmarks,
   showUserLocation,
   searchText,
+  showSearchHistoryDropdown,
+  hideSearchHistoryDropdown,
 } from './search.js';
 import {
   initBusRoute,
@@ -361,7 +363,7 @@ function loadGoogleMapsAPI() {
 // Initialize the app when DOM is loaded
 document.addEventListener('DOMContentLoaded', async () => {
   await initi18n();
-  await settingDialog.require();
+  await settingDialog.require(['GOOGLE_MAPS_API_KEY']);
 
   loadGoogleMapsAPI();
 
@@ -404,7 +406,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    addMoreOption('app.search_landmarks', searchLandmarks);
+    addMoreOption('app.Minimax_landmarks', () => {
+      searchLandmarks("gpt");
+    });
+
+    addMoreOption('app.Gemini_landmarks', () => {
+      searchLandmarks("gem");
+    });
 
     addMoreOption('app.show_street_view', () => {
       if (!map) return;
@@ -442,6 +450,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (query) {
       searchText(query);
     } else {
+      hideSearchHistoryDropdown();
       searchInput.style.display = 'none';
       searchSideBar.style.width = 'auto';
       searchSideBar.style.minWidth = 'auto';
@@ -461,6 +470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     resetUIState();
     infoSidebar.classList.add('hidden');
     e.target.select();
+    showSearchHistoryDropdown();
   });
 
   infoCloseButton.addEventListener('click', () => {
@@ -530,6 +540,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (event.key === 'Escape') {
       // Hide sidebars and clear route state
       resetUIState();
+      hideSearchHistoryDropdown();
     }
 
     if (event.code === 'Space') {

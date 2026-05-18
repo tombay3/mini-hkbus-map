@@ -13,6 +13,7 @@ import {
   updateUrlParameters,
   getMapCenter,
   isWithinHKBounds,
+  getConfig,
 } from './utils.js';
 import { mapPanTo, defaultZoom } from './app.js';
 import { displayLandmarks, clearLandMarkers } from './landmark.js';
@@ -27,12 +28,19 @@ import {
 import { hkbusData } from './busdata.js';
 
 // DOM Elements
+const searchSidebar = document.getElementById('search-sidebar');
+const searchInput = document.getElementById('search-input');
 const infoSidebar = document.getElementById('info-sidebar');
 const infoContent = document.getElementById('info-content');
 const SEARCH_LANDMARK_MAX_CONTEXT = 75;
+const SEARCH_HISTORY_LIMIT = 10;
+const SEARCH_HISTORY_STORAGE_KEY = 'bus_search_history';
 
 // Map instance
 let map;
+let searchHistoryDropdown = null;
+let hasBoundSearchHistory = false;
+let searchHistory = loadSearchHistory();
 
 export function initSearch() {
   // Get map instance from global scope (set in map.js)
@@ -41,9 +49,147 @@ export function initSearch() {
     console.error('Map instance not found. Please initialize the map first.');
     return;
   }
+
+  initSearchHistoryDropdown();
 }
 
-export async function searchLandmarks() {
+function initSearchHistoryDropdown() {
+  if (!searchSidebar || !searchInput) return;
+
+  if (!searchHistoryDropdown) {
+    searchHistoryDropdown = document.createElement('div');
+    searchHistoryDropdown.id = 'search-history-dropdown';
+    searchHistoryDropdown.classList.add('hidden');
+    searchSidebar.appendChild(searchHistoryDropdown);
+  }
+
+  if (hasBoundSearchHistory) return;
+  hasBoundSearchHistory = true;
+
+  searchInput.addEventListener('focus', () => {
+    showSearchHistoryDropdown();
+  });
+
+  searchInput.addEventListener('input', () => {
+    hideSearchHistoryDropdown();
+  });
+
+  searchInput.addEventListener('blur', () => {
+    window.setTimeout(() => {
+      hideSearchHistoryDropdown();
+    }, 150);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!searchSidebar.contains(event.target)) {
+      hideSearchHistoryDropdown();
+    }
+  });
+
+  searchHistoryDropdown.addEventListener('mousedown', (event) => {
+    const item = event.target.closest('.search-history-item');
+    if (!item?.dataset.query) return;
+
+    event.preventDefault();
+    const query = item.dataset.query;
+    searchInput.value = query;
+    hideSearchHistoryDropdown();
+    searchText(query);
+  });
+}
+
+function addSearchHistory(query) {
+  const normalizedQuery = String(query || '').trim();
+  if (!normalizedQuery) return;
+
+  const existingIndex = searchHistory.findIndex(
+    (item) => item.toLowerCase() === normalizedQuery.toLowerCase()
+  );
+  if (existingIndex !== -1) {
+    searchHistory.splice(existingIndex, 1);
+  }
+
+  searchHistory.unshift(normalizedQuery);
+  searchHistory.splice(SEARCH_HISTORY_LIMIT);
+  persistSearchHistory();
+}
+
+function renderSearchHistoryDropdown() {
+  if (!searchHistoryDropdown) return;
+
+  if (searchHistory.length === 0) {
+    searchHistoryDropdown.innerHTML = '';
+    searchHistoryDropdown.classList.add('hidden');
+    return;
+  }
+
+  searchHistoryDropdown.innerHTML = searchHistory
+    .map(
+      (query) => `
+        <button type="button" class="search-history-item" data-query="${escapeHistoryAttr(query)}">
+          ${escapeHistoryText(query)}
+        </button>
+      `
+    )
+    .join('');
+}
+
+function escapeHistoryText(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHistoryAttr(text) {
+  return escapeHistoryText(text).replace(/"/g, '&quot;');
+}
+
+export function showSearchHistoryDropdown() {
+  if (!searchInput || document.activeElement !== searchInput) return;
+
+  renderSearchHistoryDropdown();
+  if (searchHistory.length > 0 && searchHistoryDropdown) {
+    searchHistoryDropdown.classList.remove('hidden');
+  }
+}
+
+export function hideSearchHistoryDropdown() {
+  if (searchHistoryDropdown) {
+    searchHistoryDropdown.classList.add('hidden');
+  }
+}
+
+function loadSearchHistory() {
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .map((item) => String(item || '').trim())
+      .filter(Boolean)
+      .slice(0, SEARCH_HISTORY_LIMIT);
+  } catch (error) {
+    console.warn('Failed to load search history:', error);
+    return [];
+  }
+}
+
+function persistSearchHistory() {
+  try {
+    localStorage.setItem(
+      SEARCH_HISTORY_STORAGE_KEY,
+      JSON.stringify(searchHistory)
+    );
+  } catch (error) {
+    console.warn('Failed to persist search history:', error);
+  }
+}
+
+export async function searchLandmarks(param) {
   try {
     clearLandMarkers();
     setLoading(true);
@@ -58,18 +204,21 @@ export async function searchLandmarks() {
     const urlParams = new URLSearchParams(window.location.search);
     const locationData = await getLocationDetails(lat, lon);
 
+    const config = await getConfig();
+    const radius = config?.defaults?.search_radius || 1;
+
     // Build context for LLM
     if (!hkbusData.data) await hkbusData.load();
-    const { context, title } = buildBusRouteContext(lat, lon, locationData);
+    const { context, title } = buildBusRouteContext(lat, lon, locationData, radius);
     console.debug('AI Context:', context);
 
     let landmarkData = null;
-    if (urlParams.has('gpt')) {
+    if (param === 'gpt' || urlParams.has('gpt')) {
       landmarkData = await getLandmarksWithGPT(
         locationData,
         lat,
         lon,
-        1,
+        radius,
         i18n.userLocale,
         'landmarks.busroute',
         { context }
@@ -82,7 +231,7 @@ export async function searchLandmarks() {
       landmarkData = await PlaceNearbySearch(
         lat,
         lon,
-        1,
+        radius,
         5,
         i18n.userLocale,
         filterType
@@ -92,7 +241,7 @@ export async function searchLandmarks() {
         locationData,
         lat,
         lon,
-        1,
+        radius,
         i18n.userLocale,
         'landmarks.busroute',
         { context }
@@ -114,7 +263,7 @@ export async function searchLandmarks() {
   }
 }
 
-function buildBusRouteContext(lat, lon, locationData) {
+function buildBusRouteContext(lat, lon, locationData, radius = 1) {
   // 1. Active Route Context
   if (routeState.activeId && hkbusData.data) {
     const route = hkbusData.data.routeList[routeState.activeId];
@@ -167,7 +316,7 @@ function buildBusRouteContext(lat, lon, locationData) {
 
   // 3. Map Center Context (Fallback)
   return {
-    context: `Current map center: ${lat}, ${lon} (${locationData.locationName})`,
+    context: `Current map center: ${lat}, ${lon} (${locationData.locationName}) with a search radius of ${radius}km`,
     title: locationData.locationName,
   };
 }
@@ -182,6 +331,7 @@ export async function searchText(query) {
       return;
     }
 
+    hideSearchHistoryDropdown();
     infoSidebar.classList.add('hidden');
     infoContent.innerHTML = '';
     clearLandMarkers();
@@ -197,7 +347,9 @@ export async function searchText(query) {
         ...hkbusData.data.routeList[id],
       }));
       const title = `${i18n.t('app.search_route')}: ${query}`;
-      renderRouteListSidebar(title, routes);
+      renderRouteListSidebar(title, routes, {
+        onRouteSelect: () => addSearchHistory(query),
+      });
       updateRoutePopover(routes, null);
       return;
     }
@@ -212,7 +364,9 @@ export async function searchText(query) {
       }));
       // Filter duplicates if any (though searchStopByName handles unique route IDs)
       const title = `${i18n.t('app.search_stop')}: ${query}`;
-      renderRouteListSidebar(title, routes);
+      renderRouteListSidebar(title, routes, {
+        onRouteSelect: () => addSearchHistory(query),
+      });
       updateRoutePopover(routes, null);
       return;
     }

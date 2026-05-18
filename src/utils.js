@@ -1,4 +1,5 @@
-export const SETTINGS_KEY = 'APP_SETTINGS';
+export const SETTINGS_KEY = 'BUS_SETTINGS';
+const LEGACY_SETTINGS_KEY = 'APP_SETTINGS';
 export const screenWidthThreshold = 768; // The screen width below which is narrow
 export const EARTH_RADIUS_KM = 6371; // Earth's mean radius
 export const HK_BOUNDS = {
@@ -8,12 +9,49 @@ export const HK_BOUNDS = {
   W: 113.8,
 };
 
-export function getSettings() {
+export function getSettings(requiredKey = null) {
   try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    let rawSettings = localStorage.getItem(SETTINGS_KEY);
+
+    // One-time migration for older saved settings.
+    if (!rawSettings) {
+      const legacySettings = localStorage.getItem(LEGACY_SETTINGS_KEY);
+      if (legacySettings) {
+        localStorage.setItem(SETTINGS_KEY, legacySettings);
+        localStorage.removeItem(LEGACY_SETTINGS_KEY);
+        rawSettings = legacySettings;
+      }
+    }
+
+    const settings = JSON.parse(rawSettings) || {};
+    let updated = false;
+
+    if (requiredKey) {
+      const keys = Array.isArray(requiredKey) ? requiredKey : [requiredKey];
+      keys.forEach((key) => {
+        if (!(key in settings)) {
+          settings[key] = '';
+          updated = true;
+        }
+      });
+    }
+
+    if (updated) {
+      setSettings(settings);
+    }
+
+    return settings;
   } catch (error) {
     console.error(`Error getting ${SETTINGS_KEY}:`, error);
     return {};
+  }
+}
+
+export function setSettings(settings) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (error) {
+    console.error(`Error setting ${SETTINGS_KEY}:`, error);
   }
 }
 
